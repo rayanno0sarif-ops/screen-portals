@@ -186,7 +186,7 @@ step "The windowed application starts, serves its window and quits cleanly"
 DISPLAY=$A "$APP" --hidden --no-update --config-dir "$WORK/app" >"$WORK/app.log" 2>&1 &
 app=$!
 eventually test -s "$WORK/app/window.txt" || fail "the application did not start"
-curl --silent --fail "$(cat "$WORK/app/window.txt")" | grep -qi "screen portals" || fail "the settings page is not served"
+page=$(curl --silent --fail "$(cat "$WORK/app/window.txt")") && grep -qi "screen portals" <<<"$page" || fail "the settings page is not served"
 kill -TERM "$app"
 wait "$app" || fail "the application did not exit cleanly"
 [ ! -e "$WORK/app/window.txt" ] || fail "the application left its window note behind"

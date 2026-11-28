@@ -135,6 +135,7 @@ mkdir -p "$WORK/my files"
 printf 'carried across\n' >"$WORK/my files/a note.txt"
 osascript -e "set the clipboard to (POSIX file \"$WORK/my files/a note.txt\")"
 sleep 0.5
+echo "the clipboard holds: $(osascript -e 'clipboard info')"
 "$INPUT" goto $((W - 60)) 300
 "$INPUT" move 15 0 8
 eventually peer_saw 'ClipboardFiles(' || fail "the copied file did not arrive"
@@ -188,7 +189,7 @@ if [ -n "$APP" ]; then
     "$APP/Contents/MacOS/ScreenPortals" --hidden --no-update --config-dir "$WORK/app" >"$WORK/app.log" 2>&1 &
     app=$!
     eventually test -s "$WORK/app/window.txt" || fail "the app did not start"
-    curl --silent --fail "$(cat "$WORK/app/window.txt")" | grep -qi "screen portals" || fail "the settings page is not served"
+    page=$(curl --silent --fail "$(cat "$WORK/app/window.txt")") && grep -qi "screen portals" <<<"$page" || fail "the settings page is not served"
     kill -TERM "$app"
     wait "$app" || fail "the app did not exit cleanly"
     [ ! -e "$WORK/app/window.txt" ] || fail "the app left its window note behind"
