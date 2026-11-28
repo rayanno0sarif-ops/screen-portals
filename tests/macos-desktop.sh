@@ -189,7 +189,7 @@ if [ -n "$APP" ]; then
     "$APP/Contents/MacOS/ScreenPortals" --hidden --no-update --config-dir "$WORK/app" >"$WORK/app.log" 2>&1 &
     app=$!
     eventually test -s "$WORK/app/window.txt" || fail "the app did not start"
-    curl --silent --fail "$(cat "$WORK/app/window.txt")" | grep -qi "screen portals" || fail "the settings page is not served"
+    page=$(curl --silent --fail "$(cat "$WORK/app/window.txt")") && grep -qi "screen portals" <<<"$page" || fail "the settings page is not served"
     kill -TERM "$app"
     wait "$app" || fail "the app did not exit cleanly"
     [ ! -e "$WORK/app/window.txt" ] || fail "the app left its window note behind"
