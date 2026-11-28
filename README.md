@@ -183,6 +183,14 @@ What does not, yet:
   numbering (true for ordinary Xorg sessions; remote-desktop X servers may
   differ).
 
+### Games
+
+While a game hides the cursor or locks it inside its window, the cursor
+stays on this computer: turning to look around never sends it to the other
+one. Leave the game's view (open its menu, or switch away) to cross again.
+On Windows, `screen-portals doctor` shows whether a program is holding the
+cursor right now.
+
 ### Sound
 
 Under **Sound comes out of** in the window, choose one computer. Every other

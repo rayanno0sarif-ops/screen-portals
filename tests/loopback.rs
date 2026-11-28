@@ -686,6 +686,24 @@ fn captures(screen: &MockPlatform) -> Vec<bool> {
 }
 
 #[test]
+fn a_game_holding_the_cursor_keeps_it_here() {
+    let (a, b, dir_a, dir_b) = pair("game");
+    // Turning to look around in a game pushes past the edge, again and again.
+    a.screen.game_holds_cursor(true);
+    for _ in 0..5 {
+        assert!(!a.node.on_mouse_move(1003, 250), "the game keeps the movement");
+    }
+    assert!(!a.node.is_remote());
+    // Once the game lets go, the edge works as usual.
+    a.screen.game_holds_cursor(false);
+    assert!(a.node.on_mouse_move(1003, 250));
+    assert!(a.node.is_remote());
+    a.node.shutdown();
+    b.node.shutdown();
+    let _ = (std::fs::remove_dir_all(dir_a), std::fs::remove_dir_all(dir_b));
+}
+
+#[test]
 fn a_computer_that_cannot_send_its_sound_keeps_it_and_says_so() {
     use screen_portals::node::SoundState;
     let (a, b, dir_a, dir_b) = pair("keep");

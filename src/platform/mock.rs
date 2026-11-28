@@ -37,6 +37,8 @@ pub struct MockPlatform {
     image: Mutex<Option<Vec<u8>>>,
     /// Pretend this computer cannot send its own sound away.
     keeps_sound: std::sync::atomic::AtomicBool,
+    /// Pretend a game holds the cursor.
+    held_by_game: std::sync::atomic::AtomicBool,
 }
 
 impl MockPlatform {
@@ -48,7 +50,13 @@ impl MockPlatform {
             events: Mutex::new(Vec::new()),
             image: Mutex::new(None),
             keeps_sound: std::sync::atomic::AtomicBool::new(false),
+            held_by_game: std::sync::atomic::AtomicBool::new(false),
         }
+    }
+
+    /// Pretend a game is holding the cursor (hidden or locked in its window).
+    pub fn game_holds_cursor(&self, held: bool) {
+        self.held_by_game.store(held, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// Pretend this computer cannot send its own sound away (as on a Mac).
@@ -132,6 +140,10 @@ impl Platform for MockPlatform {
 
     fn capture_audio(&self, on: bool) {
         self.record(Event::Capture(on));
+    }
+
+    fn cursor_is_free(&self) -> bool {
+        !self.held_by_game.load(std::sync::atomic::Ordering::Relaxed)
     }
 
     fn can_send_audio(&self) -> bool {

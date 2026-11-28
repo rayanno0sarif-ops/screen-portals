@@ -172,6 +172,8 @@ fn doctor(args: Args) -> Result<(), String> {
     println!("Mouse hook        {}", mark(d.mouse_hook));
     println!("Keyboard hook     {}", mark(d.keyboard_hook));
     println!("Clipboard access  {}", mark(d.clipboard_readable));
+    let free = screen_portals::platform::Platform::cursor_is_free(&windows::WinPlatform);
+    println!("Cursor            {}", if free { "free to cross" } else { "held by a program (a game?), so it stays here" });
     let tcp = std::net::TcpListener::bind(("0.0.0.0", args.port)).is_ok();
     println!("TCP port {:<8} {}", args.port, if tcp { "free" } else { "in use (another free port will be chosen)" });
     if args.positional.iter().any(|p| p == "pointer") {
