@@ -86,6 +86,12 @@ pub trait Platform: Send + Sync + 'static {
     fn can_send_audio(&self) -> bool {
         true
     }
+    /// False while a program (typically a game) holds the cursor: hidden, or
+    /// locked inside its window. Mouse movement then means "look around",
+    /// not "go to the other computer".
+    fn cursor_is_free(&self) -> bool {
+        true
+    }
     /// Play sound that arrived from another computer: 16-bit stereo at
     /// `rate`. `source` tells senders apart and `seq` orders their packets.
     fn play_audio(&self, _source: u64, _seq: u32, _rate: u32, _stereo: &[i16]) {}

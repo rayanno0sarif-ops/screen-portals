@@ -19,7 +19,7 @@ use crate::proto::TransferKind;
 use std::ffi::OsString;
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
-use windows_sys::Win32::Foundation::{GetLastError, GlobalFree, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows_sys::Win32::Foundation::{GetLastError, GlobalFree, HANDLE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO, BITMAPINFOHEADER};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::DataExchange::{GetClipboardOwner, RegisterClipboardFormatW};
@@ -42,7 +42,8 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT, MOUSEINPUT,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetCursorPos, GetMessageW, GetSystemMetrics,
+    CallNextHookEx, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetClipCursor, GetCursorInfo, GetCursorPos, GetMessageW,
+    GetSystemMetrics, CURSORINFO,
     PostMessageW, RegisterClassW, SetCursorPos, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx,
     KBDLLHOOKSTRUCT, MSG, MSLLHOOKSTRUCT, WNDCLASSW,
 };
@@ -213,6 +214,22 @@ impl Platform for WinPlatform {
     fn warp(&self, x: i32, y: i32) {
         unsafe {
             SetCursorPos(x, y);
+        }
+    }
+
+    fn cursor_is_free(&self) -> bool {
+        unsafe {
+            // Hidden: games hide it while the mouse turns the view.
+            let mut info: CURSORINFO = std::mem::zeroed();
+            info.cbSize = std::mem::size_of::<CURSORINFO>() as u32;
+            if GetCursorInfo(&mut info) != 0 && info.flags & 1 == 0 {
+                return false;
+            }
+            // Locked: games also keep it inside their window.
+            let mut clip = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+            let s = self.screen();
+            GetClipCursor(&mut clip) == 0
+                || (clip.left <= s.x && clip.top <= s.y && clip.right >= s.x + s.w && clip.bottom >= s.y + s.h)
         }
     }
 

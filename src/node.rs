@@ -1314,7 +1314,7 @@ impl Node {
                     // A held left button may be a drag, which can cross too.
                     let dragging = *buttons == LEFT_HELD;
                     let hit = if (*buttons == 0 || dragging) && !self.is_paused() { layout::edge_hit(screen, px, py) } else { None };
-                    let Some((side, beyond)) = hit else {
+                    let Some((side, beyond)) = hit.filter(|_| self.platform.cursor_is_free()) else {
                         *streak = 0;
                         return false;
                     };
